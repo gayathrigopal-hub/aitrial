@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mot du Jour</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#1a1a1a;display:flex;justify-content:center;min-height:100vh}
+:root{
+  --color-background-primary:#fff;
+  --color-background-secondary:#f5f5f0;
+  --color-background-tertiary:#ebebeb;
+  --color-background-info:#e6f1fb;
+  --color-background-success:#eaf3de;
+  --color-text-primary:#1a1a1a;
+  --color-text-secondary:#555;
+  --color-text-tertiary:#999;
+  --color-text-info:#185fa5;
+  --color-text-success:#3b6d11;
+  --color-border-tertiary:rgba(0,0,0,0.12);
+  --color-border-secondary:rgba(0,0,0,0.2);
+  --border-radius-md:8px;
+  --border-radius-lg:12px;
+  --border-radius-xl:16px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --color-background-primary:#1e1e1e;
+    --color-background-secondary:#2a2a2a;
+    --color-background-tertiary:#141414;
+    --color-background-info:#042c53;
+    --color-background-success:#173404;
+    --color-text-primary:#f0f0f0;
+    --color-text-secondary:#aaa;
+    --color-text-tertiary:#666;
+    --color-text-info:#85b7eb;
+    --color-text-success:#97c459;
+    --color-border-tertiary:rgba(255,255,255,0.1);
+    --color-border-secondary:rgba(255,255,255,0.2);
+  }
+}
+.app{max-width:420px;width:100%;background:var(--color-background-tertiary);min-height:100vh;position:relative;display:flex;flex-direction:column}
+.header{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 16px 8px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.logo span{color:#5c4fd6}
+.streak{display:flex;align-items:center;gap:5px;font-size:13px;color:#d97706;font-weight:500;background:#fef3c7;padding:4px 10px;border-radius:20px}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:8px 12px}
+.search-bar input{border:none;background:transparent;font-size:14px;color:var(--color-text-primary);flex:1;outline:none}
+.search-bar input::placeholder{color:var(--color-text-tertiary)}
+.cats{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.cats::-webkit-scrollbar{display:none}
+.cat{white-space:nowrap;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .2s}
+.cat.active{background:#5c4fd6;color:#fff;border-color:#5c4fd6}
+.feed{padding:12px 16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;flex:1}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:18px;position:relative}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.french-word{font-size:26px;font-weight:500;color:var(--color-text-primary);letter-spacing:-0.5px}
+.pronunciation{font-size:13px;color:var(--color-text-tertiary);margin-top:2px;font-style:italic}
+.badge-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+.badge-pos{background:var(--color-background-info);color:var(--color-text-info)}
+.badge-level{background:var(--color-background-success);color:var(--color-text-success)}
+.badge-cat{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.card-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--color-text-secondary);transition:all .2s}
+.icon-btn.saved{background:#fef3c7;border-color:#f59e0b;color:#d97706}
+.icon-btn.learned{background:#d1fae5;border-color:#10b981;color:#059669}
+.meaning{font-size:18px;font-weight:500;color:#5c4fd6;margin-bottom:12px}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:12px 0}
+.example-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.example-fr{font-size:14px;color:var(--color-text-primary);font-style:italic;margin-bottom:4px;line-height:1.5}
+.example-en{font-size:13px;color:var(--color-text-secondary);line-height:1.5}
+.nav{background:var(--color-background-primary);border-top:0.5px solid var(--color-border-tertiary);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 4px;position:sticky;bottom:0}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px;font-size:11px;color:var(--color-text-tertiary);transition:color .2s}
+.nav-item.active{color:#5c4fd6}
+.nav-item i{font-size:22px}
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+.quiz-wrap{padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;flex:1}
+.quiz-header{text-align:center;padding:8px 0 4px}
+.quiz-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:20px}
+.quiz-q{font-size:22px;font-weight:500;text-align:center;margin-bottom:6px;color:#5c4fd6}
+.quiz-hint{font-size:13px;color:var(--color-text-tertiary);text-align:center;margin-bottom:18px}
+.quiz-opts{display:flex;flex-direction:column;gap:10px}
+.quiz-opt{padding:13px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);font-size:15px;cursor:pointer;transition:all .15s;text-align:left;background:var(--color-background-secondary);color:var(--color-text-primary)}
+.quiz-opt:hover{border-color:#5c4fd6}
+.quiz-opt.correct{background:#d1fae5;border-color:#10b981;color:#065f46}
+.quiz-opt.wrong{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.progress-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:#5c4fd6;border-radius:3px;transition:width .4s}
+.saved-wrap{padding:16px;overflow-y:auto;flex:1}
+.saved-empty{text-align:center;padding:40px 20px;color:var(--color-text-tertiary)}
+.saved-empty i{font-size:48px;margin-bottom:12px;display:block}
+.mini-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mini-word{font-size:17px;font-weight:500}
+.mini-meaning{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.popup-overlay{position:fixed;bottom:80px;right:calc(50% - 210px + 16px);background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;width:240px;box-shadow:0 4px 16px rgba(0,0,0,.15);z-index:200;display:none}
+.popup-overlay.show{display:block}
+.popup-word{font-size:18px;font-weight:500;color:#5c4fd6}
+.popup-meaning{font-size:13px;color:var(--color-text-secondary);margin:4px 0 8px}
+.popup-ex{font-size:12px;color:var(--color-text-tertiary);font-style:italic;line-height:1.4}
+.popup-close{position:absolute;top:10px;right:10px;cursor:pointer;color:var(--color-text-tertiary);font-size:16px}
+.profile-wrap{padding:16px;overflow-y:auto;flex:1}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px;text-align:center}
+.stat-num{font-size:28px;font-weight:500;color:#5c4fd6}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.section-title{font-size:15px;font-weight:500;margin-bottom:10px;color:var(--color-text-primary)}
+.widget-setting{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:14px 16px;margin-bottom:10px}
+.widget-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.widget-label{font-size:14px;font-weight:500}
+.widget-sub{font-size:12px;color:var(--color-text-tertiary);margin-top:2px}
+.toggle{width:42px;height:24px;border-radius:12px;background:#5c4fd6;position:relative;cursor:pointer;flex-shrink:0}
+.toggle::after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.off{background:var(--color-border-tertiary)}
+.toggle.off::after{right:auto;left:3px}
+select{font-size:13px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);color:var(--color-text-primary)}
+.preview-btn{width:100%;padding:12px;border-radius:var(--border-radius-md);background:#5c4fd6;color:#fff;border:none;font-size:14px;cursor:pointer;margin-top:8px}
+.retry-btn{padding:12px 28px;border-radius:20px;background:#5c4fd6;color:#fff;border:none;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">Mot du <span>Jour</span></div>
+      <div class="streak"><i class="ti ti-flame"></i> <span id="streakNum">5</span> day streak</div>
+    </div>
+    <div class="search-bar">
+      <i class="ti ti-search" style="color:var(--color-text-tertiary);font-size:16px" aria-hidden="true"></i>
+      <input type="text" placeholder="Search French words..." id="searchInput" oninput="filterCards()">
+    </div>
+  </div>
+
+  <!-- Feed Screen -->
+  <div id="feedScreen" class="screen active">
+    <div class="cats" id="catBar">
+      <div class="cat active" onclick="setCategory(this,'All')">All</div>
+      <div class="cat" onclick="setCategory(this,'Daily')">Daily Conversation</div>
+      <div class="cat" onclick="setCategory(this,'Exam')">School/Exam</div>
+      <div class="cat" onclick="setCategory(this,'Interesting')">Interesting Words</div>
+      <div class="cat" onclick="setCategory(this,'Advanced')">Advanced</div>
+      <div class="cat" onclick="setCategory(this,'Slang')">Slang</div>
+    </div>
+    <div class="feed" id="cardFeed"></div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="quizScreen" class="screen">
+    <div class="quiz-wrap" id="quizWrap"></div>
+  </div>
+
+  <!-- Saved Screen -->
+  <div id="savedScreen" class="screen">
+    <div class="saved-wrap" id="savedWrap"></div>
+  </div>
+
+  <!-- Profile Screen -->
+  <div id="profileScreen" class="screen">
+    <div class="profile-wrap" id="profileWrap"></div>
+  </div>
+
+  <!-- Floating Word Popup -->
+  <div class="popup-overlay" id="wordPopup">
+    <i class="ti ti-x popup-close" onclick="document.getElementById('wordPopup').classList.remove('show')" aria-label="Close popup"></i>
+    <div class="popup-word" id="popupWord"></div>
+    <div class="popup-meaning" id="popupMeaning"></div>
+    <div class="popup-ex" id="popupEx"></div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-item active" onclick="showScreen('feed',this)">
+      <i class="ti ti-home" aria-hidden="true"></i>Feed
+    </div>
+    <div class="nav-item" onclick="showScreen('quiz',this)">
+      <i class="ti ti-pencil" aria-hidden="true"></i>Quiz
+    </div>
+    <div class="nav-item" onclick="showScreen('saved',this)">
+      <i class="ti ti-bookmark" aria-hidden="true"></i>Saved
+    </div>
+    <div class="nav-item" onclick="showScreen('profile',this)">
+      <i class="ti ti-user" aria-hidden="true"></i>Profile
+    </div>
+  </nav>
+</div>
+
+<script>
+const WORDS = [
+  {id:1,fr:'bonjour',pron:'/bɔ̃.ʒuʁ/',pos:'interjection',en:'hello / good morning',exFr:'Bonjour, comment allez-vous ?',exEn:'Hello, how are you?',level:'A1',cat:'Daily'},
+  {id:2,fr:'se débrouiller',pron:'/sə de.bʁu.je/',pos:'verb',en:'to manage / get by',exFr:'Il sait se débrouiller en cuisine.',exEn:'He knows how to get by in the kitchen.',level:'B1',cat:'Daily'},
+  {id:3,fr:'flâner',pron:'/flɑ.ne/',pos:'verb',en:'to stroll / wander aimlessly',exFr:'J\'aime flâner dans les rues de Paris.',exEn:'I love strolling through the streets of Paris.',level:'B2',cat:'Interesting'},
+  {id:4,fr:'dépaysement',pron:'/de.pe.iz.mɑ̃/',pos:'noun (m)',en:'disorientation from being somewhere foreign',exFr:'Ce voyage m\'a offert un grand dépaysement.',exEn:'This trip gave me a great sense of being abroad.',level:'C1',cat:'Advanced'},
+  {id:5,fr:'avoir le cafard',pron:'/a.vwaʁ lə ka.faʁ/',pos:'expression',en:'to feel down / have the blues',exFr:'Elle a le cafard depuis son départ.',exEn:'She\'s been feeling blue since his departure.',level:'B2',cat:'Daily'},
+  {id:6,fr:'baccalauréat',pron:'/ba.ka.lo.ʁe.a/',pos:'noun (m)',en:'French high school diploma (le bac)',exFr:'Elle a obtenu son baccalauréat avec mention.',exEn:'She passed her baccalauréat with honours.',level:'A2',cat:'Exam'},
+  {id:7,fr:'kiffer',pron:'/ki.fe/',pos:'verb (slang)',en:'to really like / love something',exFr:'Je kiffe trop cette chanson !',exEn:'I absolutely love this song!',level:'A2',cat:'Slang'},
+  {id:8,fr:'épanouissement',pron:'/e.pa.nu.is.mɑ̃/',pos:'noun (m)',en:'fulfilment / blossoming',exFr:'Elle a trouvé son épanouissement dans l\'art.',exEn:'She found her fulfilment in art.',level:'C1',cat:'Advanced'},
+  {id:9,fr:'franchement',pron:'/fʁɑ̃ʃ.mɑ̃/',pos:'adverb',en:'frankly / honestly / really',exFr:'Franchement, je ne sais pas quoi dire.',exEn:'Honestly, I don\'t know what to say.',level:'A2',cat:'Daily'},
+  {id:10,fr:'déguster',pron:'/de.ɡys.te/',pos:'verb',en:'to taste / savour / enjoy food',exFr:'Nous avons dégusté un excellent vin.',exEn:'We savoured an excellent wine.',level:'B1',cat:'Interesting'},
+  {id:11,fr:'rater',pron:'/ʁa.te/',pos:'verb',en:'to fail / miss something',exFr:'J\'ai raté mon examen de maths.',exEn:'I failed my maths exam.',level:'A2',cat:'Exam'},
+  {id:12,fr:'trop bien',pron:'/tʁo bjɛ̃/',pos:'expression (slang)',en:'awesome / really great',exFr:'C\'était trop bien comme soirée !',exEn:'That was such an awesome evening!',level:'A1',cat:'Slang'},
+];
+
+const QUIZ_POOL = [
+  {q:'What does "flâner" mean?',opts:['to run fast','to stroll aimlessly','to cook','to sing'],ans:1},
+  {q:'Translate: "avoir le cafard"',opts:['to have a cockroach','to feel down','to be angry','to be cold'],ans:1},
+  {q:'"Dépaysement" describes…',opts:['homesickness','the feeling of being in a foreign place','a type of pastry','a school exam'],ans:1},
+  {q:'Which is slang for "really great"?',opts:['franchement','déguster','trop bien','épanouissement'],ans:2},
+  {q:'"Rater" means…',opts:['to grate cheese','to fail/miss','to rate something','to travel'],ans:1},
+];
+
+let saved = new Set();
+let learned = new Set();
+let currentCat = 'All';
+let curQuiz = null, qNum = 0, score = 0;
+let popupEnabled = true, popupTimer = null, popupInterval = 30000;
+
+function renderFeed(words) {
+  const feed = document.getElementById('cardFeed');
+  feed.innerHTML = '';
+  if (!words.length) {
+    feed.innerHTML = '<div style="text-align:center;padding:40px;color:var(--color-text-tertiary)"><i class="ti ti-search" style="font-size:40px;display:block;margin-bottom:12px"></i>No words found</div>';
+    return;
+  }
+  words.forEach(w => {
+    const isSaved = saved.has(w.id);
+    const isLearned = learned.has(w.id);
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.setAttribute('data-id', w.id);
+    div.innerHTML = `
+      <div class="card-top">
+        <div class="word-section">
+          <div class="french-word">${w.fr}</div>
+          <div class="pronunciation">${w.pron}</div>
+          <div class="badge-row">
+            <span class="badge badge-pos">${w.pos}</span>
+            <span class="badge badge-level">${w.level}</span>
+            <span class="badge badge-cat">${w.cat}</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <div class="icon-btn ${isSaved ? 'saved' : ''}" onclick="toggleSave(${w.id},this)" title="${isSaved ? 'Unsave' : 'Save'}">
+            <i class="ti ti-bookmark" aria-hidden="true"></i>
+          </div>
+          <div class="icon-btn ${isLearned ? 'learned' : ''}" onclick="toggleLearned(${w.id},this)" title="${isLearned ? 'Unmark' : 'Mark learned'}">
+            <i class="ti ti-check" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+      <div class="meaning">${w.en}</div>
+      <div class="divider"></div>
+      <div class="example-label">Example</div>
+      <div class="example-fr">${w.exFr}</div>
+      <div class="example-en">${w.exEn}</div>`;
+    feed.appendChild(div);
+  });
+}
+
+function getFilteredWords() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  return WORDS.filter(w => {
+    const catOk = currentCat === 'All' || w.cat === currentCat;
+    const qOk = !q || w.fr.toLowerCase().includes(q) || w.en.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+}
+
+function filterCards() { renderFeed(getFilteredWords()); }
+
+function setCategory(el, cat) {
+  document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentCat = cat;
+  filterCards();
+}
+
+function toggleSave(id, btn) {
+  if (saved.has(id)) { saved.delete(id); btn.classList.remove('saved'); }
+  else { saved.add(id); btn.classList.add('saved'); }
+  if (document.getElementById('savedScreen').classList.contains('active')) renderSaved();
+}
+
+function toggleLearned(id, btn) {
+  if (learned.has(id)) { learned.delete(id); btn.classList.remove('learned'); }
+  else { learned.add(id); btn.classList.add('learned'); }
+}
+
+function showScreen(name, navEl) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(name + 'Screen').classList.add('active');
+  navEl.classList.add('active');
+  if (name === 'quiz') initQuiz();
+  if (name === 'saved') renderSaved();
+  if (name === 'profile') renderProfile();
+}
+
+function renderSaved() {
+  const w = document.getElementById('savedWrap');
+  const items = WORDS.filter(x => saved.has(x.id));
+  if (!items.length) {
+    w.innerHTML = '<div class="saved-empty"><i class="ti ti-bookmark" aria-hidden="true"></i><div style="font-size:16px;font-weight:500;margin-bottom:6px">No saved words yet</div><div style="font-size:13px">Tap the bookmark icon on any card</div></div>';
+    return;
+  }
+  w.innerHTML = '<div class="section-title">Saved words (' + items.length + ')</div>';
+  items.forEach(x => {
+    const d = document.createElement('div');
+    d.className = 'mini-card';
+    d.innerHTML = `<div><div class="mini-word">${x.fr}</div><div class="mini-meaning">${x.en}</div></div><span class="badge badge-level">${x.level}</span>`;
+    w.appendChild(d);
+  });
+}
+
+function initQuiz() { qNum = 0; score = 0; renderQuizQ(); }
+
+function renderQuizQ() {
+  const wrap = document.getElementById('quizWrap');
+  if (qNum >= QUIZ_POOL.length) {
+    wrap.innerHTML = `<div style="text-align:center;padding:40px 20px">
+      <div style="font-size:40px;margin-bottom:12px">${score >= 4 ? '🎉' : '📚'}</div>
+      <div style="font-size:22px;font-weight:500;margin-bottom:8px">${score}/${QUIZ_POOL.length} correct</div>
+      <div style="font-size:14px;color:var(--color-text-secondary);margin-bottom:24px">${score >= 4 ? 'Excellent work!' : 'Keep practising!'}</div>
+      <button class="retry-btn" onclick="initQuiz()">Try again</button>
+    </div>`;
+    return;
+  }
+  curQuiz = QUIZ_POOL[qNum];
+  const pct = Math.round((qNum / QUIZ_POOL.length) * 100);
+  wrap.innerHTML = `
+    <div class="quiz-header">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:var(--color-text-tertiary);margin-top:6px">Question ${qNum + 1} of ${QUIZ_POOL.length} · Score: ${score}</div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-q">${curQuiz.q}</div>
+      <div class="quiz-hint">Choose the correct answer</div>
+      <div class="quiz-opts">${curQuiz.opts.map((o, i) => `<div class="quiz-opt" onclick="answerQ(${i},this)">${o}</div>`).join('')}</div>
+    </div>`;
+}
+
+function answerQ(i, el) {
+  if (el.classList.contains('correct') || el.classList.contains('wrong')) return;
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  if (i === curQuiz.ans) { el.classList.add('correct'); score++; }
+  else { el.classList.add('wrong'); opts[curQuiz.ans].classList.add('correct'); }
+  setTimeout(() => { qNum++; renderQuizQ(); }, 1200);
+}
+
+function renderProfile() {
+  const w = document.getElementById('profileWrap');
+  w.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">${learned.size}</div><div class="stat-label">Words learned</div></div>
+      <div class="stat-card"><div class="stat-num">${saved.size}</div><div class="stat-label">Saved words</div></div>
+      <div class="stat-card"><div class="stat-num">5</div><div class="stat-label">Day streak</div></div>
+      <div class="stat-card"><div class="stat-num">${WORDS.length}</div><div class="stat-label">Total words</div></div>
+    </div>
+    <div class="section-title">Floating word widget</div>
+    <div class="widget-setting">
+      <div class="widget-row">
+        <div><div class="widget-label">Word popup</div><div class="widget-sub">Show a French word periodically</div></div>
+        <div class="toggle ${popupEnabled ? '' : 'off'}" id="popupToggle" onclick="togglePopup()"></div>
+      </div>
+    </div>
+    <div class="widget-setting">
+      <div class="widget-row">
+        <div><div class="widget-label">Popup interval</div><div class="widget-sub">How often to show a word</div></div>
+        <select onchange="setPopupInterval(this.value)">
+          <option value="15000">15 seconds</option>
+          <option value="30000" selected>30 seconds</option>
+          <option value="60000">1 minute</option>
+        </select>
+      </div>
+    </div>
+    <button class="preview-btn" onclick="showPopupNow()">Preview word popup</button>`;
+}
+
+function togglePopup() {
+  popupEnabled = !popupEnabled;
+  const t = document.getElementById('popupToggle');
+  if (t) t.classList.toggle('off', !popupEnabled);
+  if (popupEnabled) schedulePopup();
+  else if (popupTimer) clearTimeout(popupTimer);
+}
+
+function setPopupInterval(v) {
+  popupInterval = parseInt(v);
+  if (popupEnabled) { clearTimeout(popupTimer); schedulePopup(); }
+}
+
+function showPopupNow() {
+  const w = WORDS[Math.floor(Math.random() * WORDS.length)];
+  document.getElementById('popupWord').textContent = w.fr + ' ' + w.pron;
+  document.getElementById('popupMeaning').textContent = w.en;
+  document.getElementById('popupEx').textContent = w.exFr;
+  document.getElementById('wordPopup').classList.add('show');
+  setTimeout(() => document.getElementById('wordPopup').classList.remove('show'), 5000);
+}
+
+function schedulePopup() {
+  if (!popupEnabled) return;
+  popupTimer = setTimeout(() => { showPopupNow(); schedulePopup(); }, popupInterval);
+}
+
+renderFeed(WORDS);
+schedulePopup();
+</script>
+</body>
+</html>
